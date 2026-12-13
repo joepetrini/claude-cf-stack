@@ -17,10 +17,11 @@ coverage/
 # Made by `wrangler types` (`pnpm check` and CI run it)
 worker-configuration.d.ts
 
-# Secrets
+# Secrets: Worker secrets for local dev, and a Cloudflare API token (docs/cloudflare-auth.md)
 .env
 .env.*
 !.env.example
+.cloudflare.env
 
 # Claude Code: settings that are yours alone
 .claude/settings.local.json

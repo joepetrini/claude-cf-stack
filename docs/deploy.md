@@ -5,7 +5,7 @@ The app runs as one Cloudflare Worker with one D1 database. Deploying is a perso
 ## The first time
 
 1. Make a free Cloudflare account at https://dash.cloudflare.com/sign-up.
-2. Sign in from the terminal: `pnpm wrangler login`. It opens a browser.
+2. Sign in: `just login` opens a browser. Several Cloudflare accounts, a headless machine, or a scoped token? See [cloudflare-auth.md](cloudflare-auth.md) for the other ways. `just whoami` shows which account you are on.
 3. Name the app and create its database: `just cloud-init my-app`. This renames the Worker and database in `wrangler.jsonc` and `package.json`, creates the D1 database on your account, and writes its id into `wrangler.jsonc`. Commit the change.
 4. Ship: `just ship`. It runs `pnpm check`, applies every migration to the live database, then deploys. The first deploy may ask you to choose a `workers.dev` subdomain.
 5. Open `https://my-app.<your-subdomain>.workers.dev`. The live database starts empty (the seed is local only).
@@ -23,6 +23,10 @@ Add the domain to Cloudflare, then in `wrangler.jsonc`:
 ```
 
 and `just ship`. Cloudflare issues the certificate.
+
+## Deploy from GitHub
+
+`.github/workflows/deploy.yml` deploys when you press Run workflow on GitHub, using a scoped API token kept in the repository's secrets. Setup is in [cloudflare-auth.md](cloudflare-auth.md#4-deploy-from-github-actions).
 
 ## Secrets
 

@@ -18,7 +18,7 @@ Do these in order and stop at the first failure:
 3. `pnpm check`: must end with a `Size:` line and no errors.
 4. `pnpm dev` (run it in the background), then `curl -s -o /dev/null -w '%{http_code}' http://localhost:8787/tasks` must print `200`.
 
-Nothing here needs a Cloudflare account or a secret. To go live, the person follows `docs/deploy.md`: you can't, because sign-in and deploying are theirs (`pnpm wrangler login` opens a browser; suggest they type `! pnpm wrangler login`).
+Nothing here needs a Cloudflare account or a secret. To go live, the person follows `docs/deploy.md`: you can't, because signing in and deploying are theirs. `docs/cloudflare-auth.md` lists the ways to sign in (browser login, auth profiles, a project API token in `.cloudflare.env`, GitHub Actions); point them to it, and suggest `! just login` for the simplest. You may run `just whoami` to see which account is in use.
 
 ## Rules
 
@@ -30,7 +30,7 @@ Nothing here needs a Cloudflare account or a secret. To go live, the person foll
 6. **Schema changes** (ADR 0004): edit `src/db/schema.ts`, run `pnpm db:generate`, read the new file in `migrations/`, then `pnpm db:reset`. Never edit, rename or delete a migration that is already in git.
 7. **No file over 400 lines** (ADR 0007). Split it by job; never raise the limit.
 8. **Imports go at the top of the file.** No dynamic or function-local imports.
-9. **Never touch the live app.** Don't run `pnpm ship`, `wrangler deploy`, `wrangler secret`, or anything with `--remote`; don't read `.dev.vars`. `.claude/settings.json` denies them. Tell the person what to run instead.
+9. **Never touch the live app or its credentials.** Don't run `pnpm ship`, `wrangler deploy`, `wrangler secret`, `wrangler login`, or anything with `--remote`; don't read `.dev.vars` or `.cloudflare.env`. `.claude/settings.json` denies them. Tell the person what to run instead.
 10. **No new outside service, binding or library without an ADR** (`docs/adr/template.md`). Each outside service is called from one file in `src/http/`.
 11. **Small over complete** (ADR 0011). Build what was asked; say what you left out.
 

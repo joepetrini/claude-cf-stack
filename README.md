@@ -25,12 +25,14 @@ No `gh`? Click **Use this template** on GitHub, or `git clone https://github.com
 ## Put it live
 
 ```sh
-pnpm wrangler login          # once: opens a browser to sign in to Cloudflare (a free account is fine)
+just login                   # once: opens a browser to sign in to Cloudflare (a free account is fine)
 just cloud-init my-app       # once: names the app and creates its database on your account
 just ship                    # check, migrate the live database, deploy
 ```
 
 It is now at `https://my-app.<your-subdomain>.workers.dev`. Run `just ship` after each change. Custom domains, secrets, logs, rollback and restoring the database are in [docs/deploy.md](docs/deploy.md).
+
+`just login` is the simplest way in. [docs/cloudflare-auth.md](docs/cloudflare-auth.md) covers the others: named auth profiles when you have work and personal accounts on one machine, a project API token scoped to just this app (kept in a git-ignored `.cloudflare.env` that `just` loads), and a one-button deploy from GitHub Actions.
 
 ## Build with Claude Code
 
@@ -85,6 +87,7 @@ A good loop: plan in the main session (or with `architect`), hand each feature t
 | `just sql "select * from tasks"` | Query the local database. |
 | `just map` | Every address, the file and line that handles it, and what it calls. |
 | `just ship` | Check, migrate the live database, deploy. |
+| `just login`, `just whoami` | Sign in to Cloudflare; show which account you're on. |
 | `just tail`, `just rollback` | Live logs; put back the previous deploy. |
 
 ## How it is put together
@@ -101,7 +104,7 @@ test/                  rule tests and fixtures
 migrations/            SQL, append-only
 db/seed.sql            local sample data
 public/                css/app.css (the whole look), js/htmx.min.js
-docs/                  architecture, recipes, deploy, adr/
+docs/                  architecture, recipes, deploy, cloudflare-auth, adr/
 .claude/               agents/ (architect, feature-builder, reviewer, docs-keeper, app-walker) and settings.json
 ```
 

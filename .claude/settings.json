@@ -23,7 +23,9 @@
 			"Bash(git status:*)",
 			"Bash(git diff:*)",
 			"Bash(git log:*)",
-			"Bash(git show:*)"
+			"Bash(git show:*)",
+			"Bash(pnpm wrangler whoami)",
+			"Bash(just whoami)"
 		],
 		"deny": [
 			"Bash(pnpm ship:*)",
@@ -35,7 +37,10 @@
 			"Bash(*wrangler rollback*)",
 			"Bash(*--remote*)",
 			"Read(./.dev.vars)",
-			"Read(./.dev.vars.*)"
+			"Read(./.dev.vars.*)",
+			"Read(./.cloudflare.env)",
+			"Bash(*wrangler auth token*)",
+			"Bash(*wrangler login*)"
 		]
 	}
 }
