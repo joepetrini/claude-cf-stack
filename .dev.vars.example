@@ -1,6 +1,10 @@
-# Local secrets for `pnpm dev`. Copy this file to .dev.vars (git ignores it) and fill in what you use.
+# Local secrets for `pnpm dev`. `just setup` copies this file to .dev.vars (git ignored) if it is missing.
 # On the live Worker, set each one with: pnpm wrangler secret put NAME
 # Settings that are not secret go in "vars" in wrangler.jsonc instead.
-#
-# The sample app needs none. An example of the pattern in docs/recipes.md ("Call an outside API"):
+
+# The key an AI agent sends to /mcp (docs/agents.md). This value is for your laptop only;
+# set a long random one live: openssl rand -hex 32 | pnpm wrangler secret put MCP_KEY
+MCP_KEY=dev-only-key
+
+# An example of the pattern in docs/recipes.md ("Call an outside API"):
 # EXAMPLE_API_KEY=

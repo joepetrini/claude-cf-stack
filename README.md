@@ -4,8 +4,9 @@ A starting point for web apps on Cloudflare Workers, set up so that Claude Code 
 
 - **The stack:** Cloudflare Workers, D1 (SQLite), Hono with server-rendered JSX, htmx, Drizzle, Zod. TypeScript all the way through, one repo, no front-end build.
 - **The guardrails:** one gate (`just check`: Biome, tsc, Vitest and a 400-line file limit) that runs in seconds, locally, before each push and in CI. Lint rules stop a page from touching the database or a rule from importing the web framework.
-- **The brief for agents:** `CLAUDE.md`, fifteen short [ADRs](docs/adr/README.md), step-by-step [recipes](docs/recipes.md), and five subagents to hand work to, each on the model that fits the job: Opus plans, Sonnet builds, Haiku checks.
+- **The brief for agents:** `CLAUDE.md`, seventeen short [ADRs](docs/adr/README.md), step-by-step [recipes](docs/recipes.md), and five subagents to hand work to, each on the model that fits the job: Opus plans, Sonnet builds, Haiku checks.
 - **A working sample:** a small task list that shows every pattern: pages, an htmx form with validation, writes, pure rules with table tests, and a nightly cron job.
+- **An agent layer:** an MCP endpoint at `/mcp`, so Claude (or any agent) can use the app: read the board, add a task, mark one done. Its tools reuse the same rules and actions as the pages, so the agent and the UI never disagree. Adding a tool is a few lines.
 
 ## Five minutes to a running app
 
@@ -33,6 +34,19 @@ just ship                    # check, migrate the live database, deploy
 It is now at `https://my-app.<your-subdomain>.workers.dev`. Run `just ship` after each change. Custom domains, secrets, logs, rollback and restoring the database are in [docs/deploy.md](docs/deploy.md).
 
 `just login` is the simplest way in. [docs/cloudflare-auth.md](docs/cloudflare-auth.md) covers the others: named auth profiles when you have work and personal accounts on one machine, a project API token scoped to just this app (kept in a git-ignored `.cloudflare.env` that `just` loads), and a one-button deploy from GitHub Actions.
+
+## Give your app to an agent
+
+Every app made from this template speaks MCP. With `just dev` running:
+
+```sh
+just mcp-call tools/list                                                     # what an agent can do
+just mcp-call tools/call '{"name":"add_task","arguments":{"title":"From an agent"}}'
+```
+
+Claude Code opened in the folder offers to connect to it (the repo's `.mcp.json`), so you can ask *"what's overdue? add a task to renew the domain, due Friday"* while you build. Live, set a key with `pnpm wrangler secret put MCP_KEY` and connect with `claude mcp add --transport http my-app https://my-app.<subdomain>.workers.dev/mcp --header "Authorization: Bearer <key>"`.
+
+A tool is a short entry in `src/features/mcp/tools.ts` that calls a rule or an action the pages already use. [docs/agents.md](docs/agents.md) covers clients, keys and how it works; [ADR 0017](docs/adr/0017-an-agent-layer-over-mcp.md) the reasoning.
 
 ## Build with Claude Code
 
@@ -86,6 +100,7 @@ A good loop: plan in the main session (or with `architect`), hand each feature t
 | `just reset` | Rebuild the local database from the migrations and `db/seed.sql`. |
 | `just sql "select * from tasks"` | Query the local database. |
 | `just map` | Every address, the file and line that handles it, and what it calls. |
+| `just mcp-call tools/list` | Call the app's MCP endpoint, as an agent would. |
 | `just ship` | Check, migrate the live database, deploy. |
 | `just login`, `just whoami` | Sign in to Cloudflare; show which account you're on. |
 | `just tail`, `just rollback` | Live logs; put back the previous deploy. |
@@ -100,11 +115,12 @@ src/
   http/                request helpers: handleWrite, readForm, one file per outside service
   ui/                  kit.tsx (every shape a page uses), layout.tsx, format.ts
   features/<name>/     routes.tsx, views.tsx, actions.ts (its writes), form.ts (its Zod schema)
+  features/mcp/        the agent layer: the /mcp endpoint, its key check and its tools
 test/                  rule tests and fixtures
 migrations/            SQL, append-only
 db/seed.sql            local sample data
 public/                css/app.css (the whole look), js/htmx.min.js
-docs/                  architecture, recipes, deploy, cloudflare-auth, adr/
+docs/                  architecture, recipes, agents, deploy, cloudflare-auth, adr/
 .claude/               agents/ (architect, feature-builder, reviewer, docs-keeper, app-walker) and settings.json
 ```
 

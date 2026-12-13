@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { getDb } from './db/client'
 import { loadTasks } from './db/reads'
 import { home } from './features/home/routes'
+import { mcp } from './features/mcp/routes'
 import { removeTasks } from './features/tasks/actions'
 import { tasks } from './features/tasks/routes'
 // new feature imports above this line (scripts/new-feature.mjs)
@@ -19,6 +20,7 @@ app.use(withDb)
 
 app.route('/', home)
 app.route('/tasks', tasks)
+app.route('/mcp', mcp)
 // new features are mounted above this line (scripts/new-feature.mjs)
 
 app.notFound((c) =>

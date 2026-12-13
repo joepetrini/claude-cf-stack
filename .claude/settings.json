@@ -25,7 +25,8 @@
 			"Bash(git log:*)",
 			"Bash(git show:*)",
 			"Bash(pnpm wrangler whoami)",
-			"Bash(just whoami)"
+			"Bash(just whoami)",
+			"Bash(just mcp-call:*)"
 		],
 		"deny": [
 			"Bash(pnpm ship:*)",

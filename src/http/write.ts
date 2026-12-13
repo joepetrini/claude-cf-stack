@@ -24,12 +24,8 @@ export type Problem = {
 	values?: Record<string, string>
 }
 
-/** The posted form, checked against `schema`. Throws `Invalid` with a message per field. */
-export async function readForm<S extends z.ZodType>(c: Ctx, schema: S): Promise<z.output<S>> {
-	const body = await c.req.parseBody()
-	const values = Object.fromEntries(
-		Object.entries(body).map(([k, v]) => [k, typeof v === 'string' ? v : '']),
-	)
+/** `values` checked against `schema`. Throws `Invalid` with a message per field. */
+export function check<S extends z.ZodType>(schema: S, values: Record<string, string>): z.output<S> {
 	const parsed = schema.safeParse(values)
 	if (parsed.success) return parsed.data
 	const fields: Record<string, string> = {}
@@ -38,6 +34,15 @@ export async function readForm<S extends z.ZodType>(c: Ctx, schema: S): Promise<
 		fields[key] ??= issue.message
 	}
 	throw new Invalid(fields, values)
+}
+
+/** The posted form, checked against `schema`. The same check an agent's tool call gets. */
+export async function readForm<S extends z.ZodType>(c: Ctx, schema: S): Promise<z.output<S>> {
+	const body = await c.req.parseBody()
+	const values = Object.fromEntries(
+		Object.entries(body).map(([k, v]) => [k, typeof v === 'string' ? v : '']),
+	)
+	return check(schema, values)
 }
 
 /**

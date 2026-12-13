@@ -22,7 +22,9 @@ change nothing.
    region's `id`; without, expect a 303. Then post the form empty and check the answer names what
    is missing.
 5. `curl` a made-up address: expect 404 and the Not found page.
-6. Stop the server you started (only that one), and run `pnpm db:reset` to put the sample data back.
+6. The agent layer: `just mcp-call tools/list` must list the tools; call each read tool and check
+   the answer is JSON without errors. Posting to `/mcp` with no key must answer 401.
+7. Stop the server you started (only that one), and run `pnpm db:reset` to put the sample data back.
 
 ## Report
 

@@ -10,9 +10,10 @@ set dotenv-filename := ".cloudflare.env"
 default:
     @just --list
 
-# First run on a fresh clone: install, build the local database with sample data, run the gate
+# First run on a fresh clone: install, local secrets, the local database with sample data, the gate
 setup:
     pnpm install
+    test -f .dev.vars || cp .dev.vars.example .dev.vars
     pnpm db:reset
     pnpm check
     @echo "Ready. Start the app with: just dev"
@@ -64,6 +65,10 @@ sql query:
 # Sign in to Cloudflare in the browser (other ways: docs/cloudflare-auth.md)
 login:
     pnpm wrangler login
+
+# Call the app's MCP endpoint by hand: just mcp-call tools/list (needs just dev running; APP_URL to point elsewhere)
+mcp-call method="tools/list" params="{}":
+    @curl -s ${APP_URL:-http://localhost:8787}/mcp -H "Authorization: Bearer ${APP_MCP_KEY:-dev-only-key}" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"{{method}}","params":{{params}}}' | sed -n 's/^data: //p'
 
 # Which Cloudflare user and account wrangler is using
 whoami:

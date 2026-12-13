@@ -7,6 +7,7 @@ Read before changing code:
 - `docs/architecture.md`: how a request is answered, the layers, every folder and feature.
 - `docs/recipes.md`: step-by-step for adding a feature, a table, a kit component, a cron job, an outside API.
 - `docs/adr/README.md`: the decisions behind all of it. Follow them; to go against one, write a new ADR.
+- `docs/agents.md`: the MCP endpoint at `/mcp` that lets AI agents use the app, and how to connect a client.
 - `docs/deploy.md`: the live Worker and database. Read before anything that touches them.
 
 ## First run in a fresh clone
@@ -14,7 +15,7 @@ Read before changing code:
 Do these in order and stop at the first failure:
 
 1. `pnpm install`. It also turns on the pre-push hook.
-2. `pnpm db:reset`: builds the local database from `migrations/` and `db/seed.sql`.
+2. `test -f .dev.vars || cp .dev.vars.example .dev.vars` (the local MCP key), then `pnpm db:reset`: builds the local database from `migrations/` and `db/seed.sql`.
 3. `pnpm check`: must end with a `Size:` line and no errors.
 4. `pnpm dev` (run it in the background), then `curl -s -o /dev/null -w '%{http_code}' http://localhost:8787/tasks` must print `200`.
 
@@ -31,8 +32,9 @@ Nothing here needs a Cloudflare account or a secret. To go live, the person foll
 7. **No file over 400 lines** (ADR 0007). Split it by job; never raise the limit.
 8. **Imports go at the top of the file.** No dynamic or function-local imports.
 9. **Never touch the live app or its credentials.** Don't run `pnpm ship`, `wrangler deploy`, `wrangler secret`, `wrangler login`, or anything with `--remote`; don't read `.dev.vars` or `.cloudflare.env`. `.claude/settings.json` denies them. Tell the person what to run instead.
-10. **No new outside service, binding or library without an ADR** (`docs/adr/template.md`). Each outside service is called from one file in `src/http/`.
-11. **Small over complete** (ADR 0011). Build what was asked; say what you left out.
+10. **Agents use the app through `/mcp`** (ADR 0017). A tool in `src/features/mcp/tools.ts` is an adapter like a route: it calls a read, a rule or one action, never the database, and a write checks its input with the form's schema (`check`). When a feature gains a write people would want from a chat, add a tool ("Give agents a tool" in `docs/recipes.md`).
+11. **No new outside service, binding or library without an ADR** (`docs/adr/template.md`). Each outside service is called from one file in `src/http/`.
+12. **Small over complete** (ADR 0011). Build what was asked; say what you left out.
 
 ## Commands
 
@@ -50,6 +52,7 @@ Nothing here needs a Cloudflare account or a secret. To go live, the person foll
 | `just sql "select …"` | | Query the local database. |
 | `just map` | `pnpm map` | Every address, the file and line that handles it, what it calls. |
 | `just size` | `pnpm size` | Line count and the change since the last commit. |
+| `just mcp-call tools/list` | | Call the app's MCP endpoint (with `just dev` running). |
 | `just ship` | `pnpm ship` | The person's step: check, migrate live, deploy. |
 
 ## Testing

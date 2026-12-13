@@ -30,6 +30,7 @@ You change nothing. Use Bash only to read: `git diff`, `git status`, `git log`, 
   route doing work a rule should do, or reaching the database through `c.var.db` other than to pass
   it to a read or an action. A POST that does not end in `handleWrite`. A rule reading the clock
   instead of taking `now`.
+- **Agent tools** (ADR 0017). A tool in `src/features/mcp/tools.ts` that decides something itself instead of calling a rule, writes without an action, checks input differently from the form, or toggles where it should take the wanted state.
 - **Schema changes** (ADR 0004). An edited or deleted migration that is already in git. A dropped or
   renamed column that live code still reads.
 - **Untested decisions** (ADR 0006). A new branch in a rule with no test row.

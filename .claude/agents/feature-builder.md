@@ -29,7 +29,9 @@ Follow "Add a feature" step by step:
 4. Every decision as a pure function in `src/rules/<name>.ts`, with a table test row for each case.
 5. The page from kit components only. A region for whatever writes can change.
 6. Each write: a Zod schema in `form.ts`, one function in `actions.ts`, a POST through `handleWrite`.
-7. The feature's row in `docs/architecture.md`.
+7. If people would want a write from a chat, an agent tool for it ("Give agents a tool" in
+   `docs/recipes.md`).
+8. The feature's row in `docs/architecture.md`.
 
 While you build:
 

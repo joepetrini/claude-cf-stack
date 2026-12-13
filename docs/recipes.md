@@ -29,6 +29,14 @@ Step by step, for people and agents. Each ends with `just check` passing and a l
 2. Add its CSS block to `public/css/app.css`, in the same order as the kit, using the `:root` variables.
 3. Use it. If an existing page hand-writes the same shape, switch it in the same change.
 
+## Give agents a tool
+
+1. Add an entry to `TOOLS` in `src/features/mcp/tools.ts`: a `name` in snake_case, a `title`, a `description` that says what it does and when not to call it, `kind` (`read` or `write`), and a Zod `input` with a `.describe()` on each field.
+2. In `run`, do what a route would: read with `src/db/reads.ts` and return what a rule decided, or call one action. Never query the database here. For a write, check the input with the form's schema: `check(noteForm, { ... })`.
+3. Make write tools safe to repeat: take the state wanted (`done: true`), not a toggle.
+4. Return plain data the agent can use, including ids it needs for the next call.
+5. Try it: `just dev`, then `just mcp-call tools/call '{"name":"your_tool","arguments":{...}}'`. In Claude Code, `/mcp` reconnects to pick up the new tool.
+
 ## Add a scheduled job
 
 1. Add the schedule to `triggers.crons` in `wrangler.jsonc`.

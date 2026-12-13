@@ -20,10 +20,11 @@ Each file here records one decision: what we chose, why, and what it costs. Read
 | [0014](0014-when-to-extract.md) | Duplicate knowledge is a bug; similar-looking code is not | Accepted |
 | [0015](0015-model-choice.md) | Opus plans and solves the hard parts; Sonnet writes most of the code | Accepted |
 | [0016](0016-signing-in-to-cloudflare.md) | Four ways to sign in to Cloudflare; tokens live in `.cloudflare.env`, never `.env` | Accepted |
+| [0017](0017-an-agent-layer-over-mcp.md) | The agent layer is an MCP endpoint whose tools reuse the rules and actions | Accepted |
 
 ## Writing one
 
-Copy [template.md](template.md) to the next number, with a short name: `0017-queue-for-email.md`. Keep it under a page. Add its row above in the same change. An ADR is never edited after it is accepted except to change its Status to `Superseded by 00NN`.
+Copy [template.md](template.md) to the next number, with a short name: `0018-queue-for-email.md`. Keep it under a page. Add its row above in the same change. An ADR is never edited after it is accepted except to change its Status to `Superseded by 00NN`.
 
 Write one when you:
 

@@ -21,7 +21,8 @@ Every kind of shared thing has exactly one home. Before writing something new, l
 | How a value is written on screen | `src/ui/format.ts` |
 | A visual shape | `src/ui/kit.tsx` and its block in `public/css/app.css` |
 | Colours, spacing, fonts | the `:root` variables in `public/css/app.css` |
-| Reading and checking a form | the feature's `form.ts` (a Zod schema) through `readForm` |
+| Reading and checking a form | the feature's `form.ts` (a Zod schema) through `readForm`; an agent's tool call goes through the same schema with `check` |
+| What an agent can do | `src/features/mcp/tools.ts`, each tool calling a rule or an action |
 | Ending a POST | `handleWrite` in `src/http/write.ts` |
 | The app's name and time zone, the page frame | `vars` in `wrangler.jsonc`, `shellFor`, `Layout` |
 | Calling an outside service | one file in `src/http/` per service |

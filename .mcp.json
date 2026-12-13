@@ -1,0 +1,9 @@
+{
+	"mcpServers": {
+		"app": {
+			"type": "http",
+			"url": "http://localhost:8787/mcp",
+			"headers": { "Authorization": "Bearer ${APP_MCP_KEY:-dev-only-key}" }
+		}
+	}
+}

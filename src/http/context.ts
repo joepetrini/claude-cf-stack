@@ -4,8 +4,11 @@ import { type DB, getDb } from '../db/client'
 import { today } from '../rules/dates'
 import type { Shell } from '../ui/layout'
 
-/** What every handler can reach: the Worker's bindings (`c.env`) and the request's values (`c.var`). */
-export type AppEnv = { Bindings: Env; Variables: { db: DB } }
+/**
+ * What every handler can reach: the Worker's bindings (`c.env`) and the request's values (`c.var`).
+ * `MCP_KEY` is a secret, so it may be missing (then the agent endpoint is off, src/features/mcp).
+ */
+export type AppEnv = { Bindings: Env & { MCP_KEY?: string }; Variables: { db: DB } }
 export type Ctx = Context<AppEnv>
 
 /** Puts a database handle on every request as `c.var.db`. */

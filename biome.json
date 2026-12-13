@@ -11,10 +11,29 @@
 			"!**/*.md"
 		]
 	},
-	"formatter": { "indentStyle": "tab", "lineWidth": 100 },
-	"javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" } },
-	"linter": { "enabled": true, "rules": { "preset": "recommended" } },
-	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"formatter": {
+		"indentStyle": "tab",
+		"lineWidth": 100
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single",
+			"semicolons": "asNeeded"
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended"
+		}
+	},
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
 	"overrides": [
 		{
 			"includes": ["src/rules/**"],
@@ -77,6 +96,26 @@
 									{
 										"group": ["drizzle-orm", "drizzle-orm/**", "**/db/**", "**/*actions"],
 										"message": "Views and the UI kit only lay out what a rule returned. They never read or write data (docs/adr/0005-one-job-per-layer.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/features/mcp/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["drizzle-orm", "drizzle-orm/**", "**/db/client", "**/db/schema"],
+										"message": "An agent's tool is an adapter like a route: it calls a read, a rule or an action, never the database (docs/adr/0017-an-agent-layer-over-mcp.md)."
 									}
 								]
 							}

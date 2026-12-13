@@ -10,14 +10,26 @@ export async function addTask(db: DB, input: TaskInput) {
 	await db.insert(tasks).values({ id: newId(), title: input.title, due: input.due })
 }
 
-/** Marks an open task done, or a done task open again. */
-export async function toggleTask(db: DB, id: string, now = new Date()) {
+async function findTask(db: DB, id: string) {
 	const [task] = await db.select().from(tasks).where(eq(tasks.id, id))
 	if (!task) throw new Refused('That task no longer exists.')
+	return task
+}
+
+/** Marks a task done or open. Saying the same twice changes nothing, so a retry is safe. */
+export async function setTaskDone(db: DB, id: string, done: boolean, now = new Date()) {
+	const task = await findTask(db, id)
+	if (Boolean(task.doneAt) === done) return
 	await db
 		.update(tasks)
-		.set({ doneAt: task.doneAt ? null : now.toISOString() })
+		.set({ doneAt: done ? now.toISOString() : null })
 		.where(eq(tasks.id, id))
+}
+
+/** Marks an open task done, or a done task open again (the button on the page). */
+export async function toggleTask(db: DB, id: string, now = new Date()) {
+	const task = await findTask(db, id)
+	await setTaskDone(db, id, !task.doneAt, now)
 }
 
 export async function removeTask(db: DB, id: string) {
