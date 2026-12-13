@@ -47,7 +47,7 @@ Biome enforces the imports (`biome.json`, ADR 0005).
 | `db/seed.sql` | Sample data for the local database. |
 | `public/` | `css/app.css` (the whole look), `js/htmx.min.js` (vendored), `favicon.svg`. |
 | `scripts/` | `size.mjs` (the 400-line gate), `map.mjs`, `new-feature.mjs` (the scaffold), `cloud-init.mjs`, `vendor.mjs`. |
-| `.claude/` | `agents/` (the four subagents) and `settings.json` (what agents may run). |
+| `.claude/` | `agents/` (the five subagents, models in ADR 0015) and `settings.json` (what agents may run). |
 
 ## Features
 

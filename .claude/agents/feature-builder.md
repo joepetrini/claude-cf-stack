@@ -15,7 +15,8 @@ whole codebase.
 2. Read `src/features/tasks/` (all four files), `src/rules/tasks.ts` and `src/ui/kit.tsx`. They are
    the worked example: copy their patterns, not their specifics.
 3. If the request is unclear about what the page shows or what a button does, stop and ask in your
-   report rather than guess.
+   report rather than guess. If it spans several features or needs a design decision, say it
+   should go to `architect` for a plan first (ADR 0015).
 
 ## Build
 
@@ -47,4 +48,6 @@ While you build:
 ## Report
 
 Under 250 words: the files you changed, the addresses you added, what you checked, anything you
-assumed, and anything you left out on purpose. No file contents.
+assumed, and anything you left out on purpose. If you could not make the gate pass after two
+tries, stop and report the failing output's key lines so the task can go to `architect`. No file
+contents.

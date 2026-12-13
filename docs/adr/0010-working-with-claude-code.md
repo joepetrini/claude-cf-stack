@@ -11,11 +11,12 @@ An AI agent is fast but takes the nearest pattern, forgets the reasons, and stop
 
 - `CLAUDE.md` is the agent's standing brief: the stack, the rules, the commands, what "done" means. `AGENTS.md` links to it for other agents. Keep it short; detail goes in `docs/`.
 - Subagents in `.claude/agents/` do the delegated work, each with its own instructions, tools and model:
+  - `architect` (Opus) plans cross-cutting work and solves the hard problems;
   - `feature-builder` builds one feature end to end;
   - `reviewer` reads a change for what the gate can't see, and changes nothing;
   - `docs-keeper` brings the docs and ADRs in line with a change;
   - `app-walker` runs the app and checks every page answers.
-  The main session plans, delegates, and reviews what comes back.
+  The main session plans, delegates, and reviews what comes back. Which model does what is ADR 0015.
 - One gate, `pnpm check`, runs in seconds. Agents run it after every change; the pre-push hook and CI run it again.
 - `.claude/settings.json` lets agents run the safe commands without asking and denies the live ones: deploying, `--remote` database commands, secrets. Shipping is a person's step (`just ship`).
 

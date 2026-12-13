@@ -58,14 +58,23 @@ Tests cover `src/rules/` only, as tables, through the builders in `test/fixtures
 
 **Done** means: `pnpm check` passed, you loaded every page you changed and it answered 200 with what you expected, and the docs say what is now true (the feature row in `docs/architecture.md`, an ADR for any decision).
 
-## Agents
+## Agents and models
 
-In `.claude/agents/`. Delegate; review what comes back.
+Match the model to the cost of being wrong (ADR 0015). Opus plans and handles the hard parts; Sonnet writes most of the code; Haiku does the mechanical checks. The agents are in `.claude/agents/`, each with its model pinned.
 
-- `feature-builder` (Sonnet): builds one feature end to end from a few sentences, following "Add a feature". Give it one feature at a time.
+- `architect` (Opus, read-only): plans work that spans features or changes the schema, splitting it into builder-sized tasks; diagnoses a bug a Sonnet agent couldn't fix; reads a risky change adversarially.
+- `feature-builder` (Sonnet): builds one feature end to end from a brief of a few sentences, following "Add a feature". One feature per run.
 - `reviewer` (Sonnet, read-only): reads a change for what the gate can't see: repetition, kit bypasses, logic in the wrong layer. Run it before every commit.
 - `docs-keeper` (Haiku): brings `docs/architecture.md`, the recipes, the ADR index and this file in line with a change, and drafts an ADR for any decision in it.
 - `app-walker` (Haiku): starts the app, loads every address `pnpm map` lists, and reports anything that fails or looks broken.
+
+How to work:
+
+1. **Plan before code** when a request touches more than one feature or the schema: plan it yourself if you are on Opus, or ask `architect` if you are on Sonnet. The plan is a list of builder-sized tasks in order.
+2. **Delegate the bulk.** Hand each task to `feature-builder` with a brief: what the page shows, what each button does, the files it should touch. Don't write a whole feature in the main session.
+3. **Escalate, don't start high.** If a Sonnet agent fails or comes back thin, send that one task to `architect` for a diagnosis, then to a fresh `feature-builder` with it. Never fan out Opus agents speculatively.
+4. **Review, then document.** `reviewer`, fix what it marks "Fix before commit", then `docs-keeper`, then look at the page yourself.
+5. Agents report summaries (files, addresses, findings), never whole files or full command output. Before launching more than three agents at once, tell the person and wait.
 
 ## Commits
 

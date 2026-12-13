@@ -4,7 +4,7 @@ A starting point for web apps on Cloudflare Workers, set up so that Claude Code 
 
 - **The stack:** Cloudflare Workers, D1 (SQLite), Hono with server-rendered JSX, htmx, Drizzle, Zod. TypeScript all the way through, one repo, no front-end build.
 - **The guardrails:** one gate (`just check`: Biome, tsc, Vitest and a 400-line file limit) that runs in seconds, locally, before each push and in CI. Lint rules stop a page from touching the database or a rule from importing the web framework.
-- **The brief for agents:** `CLAUDE.md`, fourteen short [ADRs](docs/adr/README.md), step-by-step [recipes](docs/recipes.md), and four subagents to hand work to.
+- **The brief for agents:** `CLAUDE.md`, fifteen short [ADRs](docs/adr/README.md), step-by-step [recipes](docs/recipes.md), and five subagents to hand work to, each on the model that fits the job: Opus plans, Sonnet builds, Haiku checks.
 - **A working sample:** a small task list that shows every pattern: pages, an htmx form with validation, writes, pure rules with table tests, and a nightly cron job.
 
 ## Five minutes to a running app
@@ -44,16 +44,29 @@ Then ask for features, and let it delegate:
 
 > Use app-walker to check every page still works.
 
-The subagents live in `.claude/agents/`:
+For anything bigger, plan first:
+
+> Plan a reading list with tags and a weekly summary email draft. Split it into feature-builder tasks.
+
+### Spend Opus where it counts
+
+Opus plans and handles the hard parts; Sonnet writes most of the code; Haiku does the mechanical checks ([ADR 0015](docs/adr/0015-model-choice.md)). Most of a session's tokens go on reading and writing code, so moving that to Sonnet cuts the cost a lot, while the decisions that are expensive to get wrong still get Opus.
+
+- **Opus in the main session** (`/model opus`): it plans, writes short briefs, delegates each feature to `feature-builder`, and reviews what comes back. The builder's code never passes through the expensive context.
+- **Sonnet in the main session** (`/model sonnet`, cheapest): it calls `architect` on Opus for plans, schema changes and bugs it can't crack, and does the rest itself or through `feature-builder`.
+- **Escalate, don't start high:** when a Sonnet agent fails, that one task goes to `architect` for a diagnosis, then back to a fresh builder.
+
+The subagents live in `.claude/agents/`, each with its model pinned in its `model:` line:
 
 | Agent | Model | Does |
 |---|---|---|
+| `architect` | Opus | Plans work that spans features or changes the schema, as builder-sized tasks; diagnoses bugs a Sonnet agent couldn't fix; reads risky changes adversarially. Changes nothing. |
 | `feature-builder` | Sonnet | Builds one feature end to end from a few sentences: table, migration, read, rule and tests, page, writes. Runs the gate and loads its pages. |
 | `reviewer` | Sonnet | Reads a change for what the gate can't see: the same knowledge written twice, pages that bypass the UI kit, logic in the wrong layer, docs left behind. Changes nothing. |
 | `docs-keeper` | Haiku | Brings the architecture page, recipes, ADR index and CLAUDE.md in line with a change, and drafts an ADR for any decision it made. |
 | `app-walker` | Haiku | Starts the app, loads every address, posts every form with and without htmx, and reports what broke. |
 
-A good loop: plan in the main session, hand each feature to `feature-builder`, run `reviewer` and fix what it finds, run `docs-keeper`, look at the page yourself, commit, `just ship`.
+A good loop: plan in the main session (or with `architect`), hand each feature to `feature-builder`, run `reviewer` and fix what it finds, run `docs-keeper`, look at the page yourself, commit, `just ship`.
 
 `.claude/settings.json` lets agents run the safe commands without asking, and denies the live ones: deploying, `--remote` database commands, secrets and reading `.dev.vars`. Shipping stays your step.
 
@@ -89,7 +102,7 @@ migrations/            SQL, append-only
 db/seed.sql            local sample data
 public/                css/app.css (the whole look), js/htmx.min.js
 docs/                  architecture, recipes, deploy, adr/
-.claude/               agents/ and settings.json
+.claude/               agents/ (architect, feature-builder, reviewer, docs-keeper, app-walker) and settings.json
 ```
 
 A page is read, then rule, then view. A write is a form that posts, then one action, then the changed region re-rendered. [docs/architecture.md](docs/architecture.md) has the details, and [docs/adr/](docs/adr/README.md) has the reasons, including how the code stays DRY: [one home for each thing](docs/adr/0012-one-home-for-each-thing.md), and [when to extract](docs/adr/0014-when-to-extract.md).
