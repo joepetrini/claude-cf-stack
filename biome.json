@@ -1,0 +1,89 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"files": {
+		"includes": [
+			"**",
+			"!node_modules",
+			"!.wrangler",
+			"!worker-configuration.d.ts",
+			"!migrations",
+			"!public/js/htmx.min.js",
+			"!**/*.md"
+		]
+	},
+	"formatter": { "indentStyle": "tab", "lineWidth": 100 },
+	"javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" } },
+	"linter": { "enabled": true, "rules": { "preset": "recommended" } },
+	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"overrides": [
+		{
+			"includes": ["src/rules/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"hono",
+											"hono/**",
+											"drizzle-orm",
+											"drizzle-orm/**",
+											"**/db/**",
+											"**/features/**",
+											"**/http/**",
+											"**/ui/**"
+										],
+										"message": "src/rules is pure: plain data in, plain data out (docs/adr/0005-one-job-per-layer.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/features/**/*routes.tsx"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["drizzle-orm", "drizzle-orm/**", "**/db/client", "**/db/schema"],
+										"message": "A route parses the request and answers it; it never touches the database. Reads come from src/db/reads.ts, writes go in the feature's actions.ts (docs/adr/0005-one-job-per-layer.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/ui/**", "src/features/**/*views.tsx"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["drizzle-orm", "drizzle-orm/**", "**/db/**", "**/*actions"],
+										"message": "Views and the UI kit only lay out what a rule returned. They never read or write data (docs/adr/0005-one-job-per-layer.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

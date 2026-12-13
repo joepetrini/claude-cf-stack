@@ -1,0 +1,40 @@
+{
+	"name": "claude-cf-stack",
+	"private": true,
+	"type": "module",
+	"version": "0.0.0",
+	"packageManager": "pnpm@12.4.1",
+	"engines": {
+		"node": ">=22"
+	},
+	"dependencies": {
+		"drizzle-orm": "0.45.4",
+		"hono": "4.13.16",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.5",
+		"drizzle-kit": "0.31.11",
+		"htmx.org": "2.0.11",
+		"typescript": "7.0.2",
+		"vitest": "5.1.0",
+		"wrangler": "4.157.0"
+	},
+	"scripts": {
+		"prepare": "git config core.hooksPath .githooks || true",
+		"dev": "wrangler dev",
+		"check": "wrangler types >/dev/null && biome check && tsc --noEmit && vitest run && node scripts/size.mjs",
+		"fix": "biome check --write",
+		"test": "vitest run",
+		"types": "wrangler types",
+		"map": "node scripts/map.mjs",
+		"size": "node scripts/size.mjs",
+		"vendor": "node scripts/vendor.mjs",
+		"db:generate": "drizzle-kit generate",
+		"db:reset": "rm -rf .wrangler/state/v3/d1 && wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file db/seed.sql",
+		"db:remote": "wrangler d1 migrations apply DB --remote",
+		"cloud:init": "node scripts/cloud-init.mjs",
+		"ship": "pnpm check && pnpm db:remote && wrangler deploy",
+		"feature": "node scripts/new-feature.mjs"
+	}
+}

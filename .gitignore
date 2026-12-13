@@ -1,0 +1,26 @@
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Node
+node_modules/
+coverage/
+*.log
+
+# Cloudflare: the local database and state, and local secrets
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+
+# Made by `wrangler types` (`pnpm check` and CI run it)
+worker-configuration.d.ts
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Claude Code: settings that are yours alone
+.claude/settings.local.json

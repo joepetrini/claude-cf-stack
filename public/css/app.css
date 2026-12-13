@@ -1,0 +1,309 @@
+/* The app's whole look. Each block styles one component from src/ui/kit.tsx, in the same order.
+   Change a colour or a size in :root and every page follows. */
+
+:root {
+	color-scheme: light dark;
+	--bg: light-dark(#faf8f6, #14110f);
+	--panel: light-dark(#ffffff, #1e1a17);
+	--ink: light-dark(#1c1410, #f3ede8);
+	--mute: light-dark(#6f6259, #a89a8f);
+	--line: light-dark(#ebe4de, #332c27);
+	--accent: #f38020;
+	--accent-ink: #1c1410;
+	--good: light-dark(#1f7a4d, #5fd49a);
+	--warn: light-dark(#9a5b00, #ffbf5e);
+	--bad: light-dark(#b42318, #ff8a80);
+	--radius: 12px;
+	--font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+	box-sizing: border-box;
+	min-width: 0;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--ink);
+	font: 16px / 1.5 var(--font);
+}
+a {
+	color: inherit;
+}
+main {
+	padding: 24px max(16px, 3vw) 64px;
+	display: grid;
+	gap: 18px;
+}
+h1,
+h2 {
+	line-height: 1.15;
+	margin: 0;
+}
+h1 {
+	font-size: clamp(26px, 3vw, 34px);
+}
+h2 {
+	font-size: 17px;
+	margin-bottom: 12px;
+}
+
+/* Layout: the top bar */
+.top {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	padding: 12px max(16px, 3vw);
+	background: var(--panel);
+	border-bottom: 1px solid var(--line);
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+.brand {
+	font-weight: 800;
+	text-decoration: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.brand::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	border-radius: 4px;
+	background: var(--accent);
+}
+.top nav {
+	display: flex;
+	gap: 4px;
+	overflow-x: auto;
+}
+.top nav a {
+	text-decoration: none;
+	padding: 8px 12px;
+	border-radius: 8px;
+	color: var(--mute);
+	white-space: nowrap;
+}
+.top nav a:hover {
+	color: var(--ink);
+}
+.top nav a[aria-current="page"] {
+	color: var(--ink);
+	background: var(--bg);
+	font-weight: 600;
+}
+
+/* PageHeader */
+.page-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: end;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+.page-head .sub {
+	margin: 6px 0 0;
+	color: var(--mute);
+}
+.page-head .actions {
+	display: flex;
+	gap: 8px;
+}
+
+/* Card */
+.card {
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 18px;
+}
+
+/* Stats */
+.stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 12px;
+}
+.stat {
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 14px 16px;
+}
+.stat b {
+	display: block;
+	font-size: 30px;
+	line-height: 1.1;
+}
+.stat span {
+	color: var(--mute);
+	font-size: 14px;
+}
+.stat.good b {
+	color: var(--good);
+}
+.stat.warn b {
+	color: var(--warn);
+}
+.stat.bad b {
+	color: var(--bad);
+}
+
+/* Banner */
+.banner {
+	border-radius: var(--radius);
+	padding: 12px 16px;
+	border: 1px solid var(--line);
+	background: var(--panel);
+}
+.banner.error {
+	border-color: var(--bad);
+	color: var(--bad);
+}
+
+/* Chip */
+.chip {
+	display: inline-block;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 2px 9px;
+	border-radius: 99px;
+	border: 1px solid var(--line);
+	color: var(--mute);
+	white-space: nowrap;
+}
+.chip.good {
+	color: var(--good);
+	border-color: currentColor;
+}
+.chip.warn {
+	color: var(--warn);
+	border-color: currentColor;
+}
+.chip.bad {
+	color: var(--bad);
+	border-color: currentColor;
+}
+
+/* Empty */
+.empty {
+	color: var(--mute);
+	margin: 4px 0;
+}
+
+/* DataTable */
+.table-wrap {
+	overflow-x: auto;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+th,
+td {
+	text-align: left;
+	padding: 10px 8px;
+	border-bottom: 1px solid var(--line);
+	vertical-align: middle;
+}
+th {
+	font-size: 13px;
+	color: var(--mute);
+	font-weight: 600;
+}
+tr:last-child td {
+	border-bottom: 0;
+}
+tr.muted td:first-child {
+	color: var(--mute);
+	text-decoration: line-through;
+}
+.nowrap {
+	white-space: nowrap;
+}
+.row-actions {
+	text-align: right;
+	white-space: nowrap;
+}
+
+/* Form and Field */
+form.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: end;
+}
+form.row .field:first-child {
+	flex: 1 1 260px;
+}
+form.inline {
+	display: inline;
+}
+.field {
+	display: grid;
+	gap: 4px;
+}
+.field span {
+	font-size: 14px;
+	font-weight: 600;
+}
+input {
+	font: inherit;
+	font-size: 16px;
+	min-height: 44px;
+	padding: 8px 12px;
+	border-radius: 10px;
+	border: 1px solid var(--line);
+	background: var(--bg);
+	color: var(--ink);
+}
+input:focus-visible,
+.btn:focus-visible,
+a:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 1px;
+}
+.has-error input {
+	border-color: var(--bad);
+}
+.error {
+	color: var(--bad);
+}
+
+/* Button, ActionButton, LinkButton */
+.btn {
+	font: inherit;
+	font-weight: 600;
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: 10px;
+	border: 1px solid transparent;
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+}
+.btn.primary {
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+.btn.quiet {
+	background: transparent;
+	color: var(--ink);
+	border-color: var(--line);
+}
+.btn.danger {
+	background: transparent;
+	color: var(--bad);
+	border-color: transparent;
+}
+.row-actions .btn {
+	min-height: 36px;
+	padding: 0 10px;
+}
+.htmx-request .btn,
+.btn.htmx-request {
+	opacity: 0.6;
+}

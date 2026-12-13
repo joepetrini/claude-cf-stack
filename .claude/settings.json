@@ -1,0 +1,41 @@
+{
+	"$schema": "https://json.schemastore.org/claude-code-settings.json",
+	"permissions": {
+		"allow": [
+			"Bash(pnpm check)",
+			"Bash(pnpm fix)",
+			"Bash(pnpm test)",
+			"Bash(pnpm types)",
+			"Bash(pnpm size)",
+			"Bash(pnpm map:*)",
+			"Bash(pnpm feature:*)",
+			"Bash(pnpm db:generate)",
+			"Bash(pnpm db:reset)",
+			"Bash(pnpm dev)",
+			"Bash(just check)",
+			"Bash(just fix)",
+			"Bash(just size)",
+			"Bash(just map:*)",
+			"Bash(just feature:*)",
+			"Bash(just migration)",
+			"Bash(just reset)",
+			"Bash(just dev)",
+			"Bash(git status:*)",
+			"Bash(git diff:*)",
+			"Bash(git log:*)",
+			"Bash(git show:*)"
+		],
+		"deny": [
+			"Bash(pnpm ship:*)",
+			"Bash(just ship:*)",
+			"Bash(pnpm db:remote:*)",
+			"Bash(pnpm run deploy:*)",
+			"Bash(*wrangler deploy*)",
+			"Bash(*wrangler secret*)",
+			"Bash(*wrangler rollback*)",
+			"Bash(*--remote*)",
+			"Read(./.dev.vars)",
+			"Read(./.dev.vars.*)"
+		]
+	}
+}

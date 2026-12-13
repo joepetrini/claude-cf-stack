@@ -1,0 +1,26 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// The Worker's name is also its address: <name>.<your-subdomain>.workers.dev.
+	// `pnpm cloud:init <name>` renames it and creates the database (docs/deploy.md).
+	"name": "claude-cf-stack",
+	"main": "src/index.tsx",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": ["nodejs_compat"],
+	// Logs and traces in the Cloudflare dashboard, and `wrangler tail` from the terminal.
+	"observability": { "enabled": true },
+	// Everything in public/ is served as it is, before the Worker runs (CSS, scripts, icons).
+	"assets": { "directory": "./public" },
+	// One job on a timer: tidy up tasks that were finished long ago (src/index.tsx, `scheduled`).
+	"triggers": { "crons": ["0 3 * * *"] },
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "claude-cf-stack",
+			// Local development works with this placeholder. `pnpm cloud:init` writes the real id.
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Settings that are not secret. Secrets go in .dev.vars locally and `wrangler secret put` live.
+	"vars": { "APP_NAME": "Tasks", "TIME_ZONE": "America/New_York" }
+}

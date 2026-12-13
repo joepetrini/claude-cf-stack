@@ -1,0 +1,106 @@
+# claude-cf-stack
+
+A starting point for web apps on Cloudflare Workers, set up so that Claude Code can build features quickly without the codebase turning into a mess.
+
+- **The stack:** Cloudflare Workers, D1 (SQLite), Hono with server-rendered JSX, htmx, Drizzle, Zod. TypeScript all the way through, one repo, no front-end build.
+- **The guardrails:** one gate (`just check`: Biome, tsc, Vitest and a 400-line file limit) that runs in seconds, locally, before each push and in CI. Lint rules stop a page from touching the database or a rule from importing the web framework.
+- **The brief for agents:** `CLAUDE.md`, fourteen short [ADRs](docs/adr/README.md), step-by-step [recipes](docs/recipes.md), and four subagents to hand work to.
+- **A working sample:** a small task list that shows every pattern: pages, an htmx form with validation, writes, pure rules with table tests, and a nightly cron job.
+
+## Five minutes to a running app
+
+You need [Node 22+](https://nodejs.org), [pnpm](https://pnpm.io/installation) (`npm install -g pnpm`), and, optionally, [just](https://github.com/casey/just) (`brew install just`). Nothing else: no Cloudflare account or secrets until you deploy.
+
+```sh
+gh repo create my-app --template joepetrini/claude-cf-stack --private --clone
+cd my-app
+just setup        # or: pnpm install && pnpm db:reset && pnpm check
+just dev          # or: pnpm dev
+```
+
+Open http://localhost:8787. You have a task list running on the real Workers runtime, with a local SQLite database and sample data. Save a file and the page reloads.
+
+No `gh`? Click **Use this template** on GitHub, or `git clone https://github.com/joepetrini/claude-cf-stack my-app`.
+
+## Put it live
+
+```sh
+pnpm wrangler login          # once: opens a browser to sign in to Cloudflare (a free account is fine)
+just cloud-init my-app       # once: names the app and creates its database on your account
+just ship                    # check, migrate the live database, deploy
+```
+
+It is now at `https://my-app.<your-subdomain>.workers.dev`. Run `just ship` after each change. Custom domains, secrets, logs, rollback and restoring the database are in [docs/deploy.md](docs/deploy.md).
+
+## Build with Claude Code
+
+Open Claude Code in the folder (`claude`). It reads `CLAUDE.md` first, which tells it the stack, the rules, the commands and what "done" means. On a fresh clone you can just say *"Follow the first-run steps in CLAUDE.md"*.
+
+Then ask for features, and let it delegate:
+
+> Use feature-builder to add a Notes page: each note has a title and a body, newest first, with a form to add one and a button to delete one.
+
+> Have the reviewer look at the uncommitted changes, then docs-keeper.
+
+> Use app-walker to check every page still works.
+
+The subagents live in `.claude/agents/`:
+
+| Agent | Model | Does |
+|---|---|---|
+| `feature-builder` | Sonnet | Builds one feature end to end from a few sentences: table, migration, read, rule and tests, page, writes. Runs the gate and loads its pages. |
+| `reviewer` | Sonnet | Reads a change for what the gate can't see: the same knowledge written twice, pages that bypass the UI kit, logic in the wrong layer, docs left behind. Changes nothing. |
+| `docs-keeper` | Haiku | Brings the architecture page, recipes, ADR index and CLAUDE.md in line with a change, and drafts an ADR for any decision it made. |
+| `app-walker` | Haiku | Starts the app, loads every address, posts every form with and without htmx, and reports what broke. |
+
+A good loop: plan in the main session, hand each feature to `feature-builder`, run `reviewer` and fix what it finds, run `docs-keeper`, look at the page yourself, commit, `just ship`.
+
+`.claude/settings.json` lets agents run the safe commands without asking, and denies the live ones: deploying, `--remote` database commands, secrets and reading `.dev.vars`. Shipping stays your step.
+
+## Commands
+
+`just` lists them all. Each wraps a pnpm script, so `pnpm <script>` works without just.
+
+| | Does |
+|---|---|
+| `just setup` | First run: install, build the local database, run the gate. |
+| `just dev` | The app at http://localhost:8787. `just dev-cron` also lets you fire the cron job by hand. |
+| `just check` | The gate. `just fix` formats and applies safe lint fixes first. |
+| `just feature notes` | Start a feature in the house shape: route, view, rule, test, menu entry. |
+| `just migration` | After editing `src/db/schema.ts`: write the next SQL migration. |
+| `just reset` | Rebuild the local database from the migrations and `db/seed.sql`. |
+| `just sql "select * from tasks"` | Query the local database. |
+| `just map` | Every address, the file and line that handles it, and what it calls. |
+| `just ship` | Check, migrate the live database, deploy. |
+| `just tail`, `just rollback` | Live logs; put back the previous deploy. |
+
+## How it is put together
+
+```
+src/
+  index.tsx            the whole app on one screen: middleware, routes, error pages, cron
+  db/                  schema.ts (the data model), reads.ts (the read path), client.ts
+  rules/               pure decisions: plain data in, plain data out, tested as tables
+  http/                request helpers: handleWrite, readForm, one file per outside service
+  ui/                  kit.tsx (every shape a page uses), layout.tsx, format.ts
+  features/<name>/     routes.tsx, views.tsx, actions.ts (its writes), form.ts (its Zod schema)
+test/                  rule tests and fixtures
+migrations/            SQL, append-only
+db/seed.sql            local sample data
+public/                css/app.css (the whole look), js/htmx.min.js
+docs/                  architecture, recipes, deploy, adr/
+.claude/               agents/ and settings.json
+```
+
+A page is read, then rule, then view. A write is a form that posts, then one action, then the changed region re-rendered. [docs/architecture.md](docs/architecture.md) has the details, and [docs/adr/](docs/adr/README.md) has the reasons, including how the code stays DRY: [one home for each thing](docs/adr/0012-one-home-for-each-thing.md), and [when to extract](docs/adr/0014-when-to-extract.md).
+
+## Make it yours
+
+1. Set `APP_NAME` and `TIME_ZONE` in `wrangler.jsonc`, and the colours at the top of `public/css/app.css`.
+2. Build your first feature with `just feature` or `feature-builder`.
+3. Once it works, delete the sample (see "Replace the sample app" in [docs/recipes.md](docs/recipes.md)).
+4. Rewrite the first paragraph of `CLAUDE.md` to describe your app, and add your own rules as you make them.
+
+## License
+
+MIT

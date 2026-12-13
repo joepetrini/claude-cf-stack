@@ -1,0 +1,4 @@
+#!/bin/sh
+# The same gate as CI, before anything leaves your machine. `pnpm install` turns it on
+# (the "prepare" script sets core.hooksPath to .githooks).
+exec pnpm check
